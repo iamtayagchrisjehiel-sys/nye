@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STS Quiz - Score Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #4a90a4;
+            --accent: #87ceeb;
+            --light: #e8f4f8;
+            --white: #ffffff;
+            --shadow: rgba(30, 58, 95, 0.15);
+            --success: #4caf50;
+            --error: #f44336;
+        }
+        
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--primary);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--secondary));
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+        
+        .quiz-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--primary);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            position: relative;
+            padding: 15px 20px;
+            background: var(--light);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            background: #d4e9f0;
+            transform: translateX(5px);
+        }
+        
+        .option input[type="radio"] {
+            display: none;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .radio-circle {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .radio-circle::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+        
+        .option input[type="radio"]:checked + .option-label .radio-circle {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+        
+        .option input[type="radio"]:checked + .option-label .radio-circle::after {
+            background: white;
+            transform: scale(1);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, #e8f4f8, #d4e9f0);
+            border-color: var(--secondary);
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--light);
+            margin-bottom: 15px;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(30, 58, 95, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(30, 58, 95, 0.4);
+        }
+        
+        .results {
+            display: none;
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(74, 144, 164, 0.3);
+        }
+        
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .feedback {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .score-submission {
+            background: #e8f5e9;
+            border: 2px solid var(--success);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .review-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .review-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid;
+            background: var(--light);
+        }
+        
+        .review-item.correct {
+            border-left-color: var(--success);
+            background: #e8f5e9;
+        }
+        
+        .review-item.incorrect {
+            border-left-color: var(--error);
+            background: #ffebee;
+        }
+        
+        .hidden-form {
+            display: none;
+        }
+        
+        .retake-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .retake-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 164, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 STS Comprehensive Exam</h1>
+            <p class="subtitle">Science, Technology, and Society - Lessons 1-8</p>
+        </header>
+
+        <form id="quizForm">
+            <!-- Name Input -->
+            <div class="quiz-card">
+                <span class="question-number">👤</span>
+                <p class="question-text">Enter your name (required):</p>
+                <input type="text" class="text-input" id="studentName" placeholder="Your full name..." required>
+            </div>
+
+            <!-- Questions 1-10 -->
+            <div class="quiz-card">
+                <span class="question-number">1</span>
+                <p class="question-text">What was the first writing system developed by the Sumerians?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q1" value="a"><span class="option-label"><span class="radio-circle"></span>Hieroglyphics</span></label>
+                    <label class="option"><input type="radio" name="q1" value="b"><span class="option-label"><span class="radio-circle"></span>Cuneiform</span></label>
+                    <label class="option"><input type="radio" name="q1" value="c"><span class="option-label"><span class="radio-circle"></span>Baybayin</span></label>
+                    <label class="option"><input type="radio" name="q1" value="d"><span class="option-label"><span class="radio-circle"></span>Papyrus</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">2</span>
+                <p class="question-text">Which ancient civilization invented paper (papyrus)?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q2" value="a"><span class="option-label"><span class="radio-circle"></span>Sumerians</span></label>
+                    <label class="option"><input type="radio" name="q2" value="b"><span class="option-label"><span class="radio-circle"></span>Greeks</span></label>
+                    <label class="option"><input type="radio" name="q2" value="c"><span class="option-label"><span class="radio-circle"></span>Egyptians</span></label>
+                    <label class="option"><input type="radio" name="q2" value="d"><span class="option-label"><span class="radio-circle"></span>Romans</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">3</span>
+                <p class="question-text">What was the primary purpose of the Great Wall of China?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q3" value="a"><span class="option-label"><span class="radio-circle"></span>To facilitate trade</span></label>
+                    <label class="option"><input type="radio" name="q3" value="b"><span class="option-label"><span class="radio-circle"></span>To keep out foreign invaders</span></label>
+                    <label class="option"><input type="radio" name="q3" value="c"><span class="option-label"><span class="radio-circle"></span>Religious temple</span></label>
+                    <label class="option"><input type="radio" name="q3" value="d"><span class="option-label"><span class="radio-circle"></span>Store grain</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">4</span>
+                <p class="question-text">Who invented the Printing Press?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q4" value="a"><span class="option-label"><span class="radio-circle"></span>Alexander Graham Bell</span></label>
+                    <label class="option"><input type="radio" name="q4" value="b"><span class="option-label"><span class="radio-circle"></span>Louis Pasteur</span></label>
+                    <label class="option"><input type="radio" name="q4" value="c"><span class="option-label"><span class="radio-circle"></span>Johann Gutenberg</span></label>
+                    <label class="option"><input type="radio" name="q4" value="d"><span class="option-label"><span class="radio-circle"></span>Samuel M. Kier</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">5</span>
+                <p class="question-text">According to Caoli (1986), what was the state of science in pre-Spanish Philippines?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q5" value="a"><span class="option-label"><span class="radio-circle"></span>Science was absent</span></label>
+                    <label class="option"><input type="radio" name="q5" value="b"><span class="option-label"><span class="radio-circle"></span>Embedded in way of life</span></label>
+                    <label class="option"><input type="radio" name="q5" value="c"><span class="option-label"><span class="radio-circle"></span>Only for elite</span></label>
+                    <label class="option"><input type="radio" name="q5" value="d"><span class="option-label"><span class="radio-circle"></span>Introduced by Chinese</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">6</span>
+                <p class="question-text">Which Filipino invention runs on saltwater?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q6" value="a"><span class="option-label"><span class="radio-circle"></span>Medical Incubator</span></label>
+                    <label class="option"><input type="radio" name="q6" value="b"><span class="option-label"><span class="radio-circle"></span>SALT Lamp</span></label>
+                    <label class="option"><input type="radio" name="q6" value="c"><span class="option-label"><span class="radio-circle"></span>Salamander Tricycle</span></label>
+                    <label class="option"><input type="radio" name="q6" value="d"><span class="option-label"><span class="radio-circle"></span>Mosquito Trap</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">7</span>
+                <p class="question-text">What economy did colonial policies foster?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q7" value="a"><span class="option-label"><span class="radio-circle"></span>Industrial economy</span></label>
+                    <label class="option"><input type="radio" name="q7" value="b"><span class="option-label"><span class="radio-circle"></span>Agricultural, export-oriented</span></label>
+                    <label class="option"><input type="radio" name="q7" value="c"><span class="option-label"><span class="radio-circle"></span>Technology-based</span></label>
+                    <label class="option"><input type="radio" name="q7" value="d"><span class="option-label"><span class="radio-circle"></span>Closed economy</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">8</span>
+                <p class="question-text">Who created the heliocentric model?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q8" value="a"><span class="option-label"><span class="radio-circle"></span>Charles Darwin</span></label>
+                    <label class="option"><input type="radio" name="q8" value="b"><span class="option-label"><span class="radio-circle"></span>Sigmund Freud</span></label>
+                    <label class="option"><input type="radio" name="q8" value="c"><span class="option-label"><span class="radio-circle"></span>Nicolaus Copernicus</span></label>
+                    <label class="option"><input type="radio" name="q8" value="d"><span class="option-label"><span class="radio-circle"></span>Galileo Galilei</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">9</span>
+                <p class="question-text">What is the foundation of Darwin's theory?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q9" value="a"><span class="option-label"><span class="radio-circle"></span>Natural selection</span></label>
+                    <label class="option"><input type="radio" name="q9" value="b"><span class="option-label"><span class="radio-circle"></span>Inheritance of traits</span></label>
+                    <label class="option"><input type="radio" name="q9" value="c"><span class="option-label"><span class="radio-circle"></span>Divine creation</span></label>
+                    <label class="option"><input type="radio" name="q9" value="d"><span class="option-label"><span class="radio-circle"></span>Spontaneous generation</span></label>
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="question-number">10</span>
+                <p class="question-text">Which period marked the transition to farming?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="q10" value="a"><span class="option-label"><span class="radio-circle"></span>Bronze Age</span></label>
+                    <label class="option"><input type="radio" name="q10" value="b"><span class="option-label"><span class="radio-circle"></span>Iron Age</span></label>
+                    <label class="option"><input type="radio" name="q10" value="c"><span class="option-label"><span class="radio-circle"></span>Stone Age</span></label>
+                    <label class="option"><input type="radio" name="q10" value="d"><span class="option-label"><span class="radio-circle"></span>Industrial Age</span></label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Exam 📋</button>
+        </form>
+
+        <div class="results" id="results">
+            <div class="score-circle">
+                <span class="score-number" id="scoreNum">0</span>
+                <span class="score-label">/ 10</span>
+            </div>
+            <p class="feedback" id="feedback"></p>
+            
+            <div class="score-submission">
+                <h3>📧 Score Submitted!</h3>
+                <p>Name: <span id="submittedName"></span></p>
+                <p>Score: <span id="submittedScore"></span>/10 (<span id="submittedPercent"></span>%)</p>
+                <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">The quiz owner will receive an email with your score.</p>
+            </div>
+            
+            <div class="review-section" id="reviewSection"></div>
+            
+            <button onclick="retakeQuiz()" class="retake-btn">🔄 Retake Exam</button>
+        </div>
+    </div>
+
+    <!-- HIDDEN FORM FOR FORMSUBMIT - REPLACE EMAIL HERE -->
+    <form id="scoreForm" class="hidden-form" action="https://formsubmit.co/iamtayagchrisjehiel@gmail.com" method="POST">
+        <input type="text" name="Student_Name" id="formName">
+        <input type="text" name="Score" id="formScore">
+        <input type="text" name="Percentage" id="formPercent">
+        <input type="text" name="Date" id="formDate">
+        <input type="hidden" name="_subject" value="New STS Quiz Score!">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+    </form>
+
+    <script>
+        // ANSWER KEY
+        const answerKey = {
+            q1: { answer: 'b', text: 'Cuneiform' },
+            q2: { answer: 'c', text: 'Egyptians' },
+            q3: { answer: 'b', text: 'To keep out foreign invaders' },
+            q4: { answer: 'c', text: 'Johann Gutenberg' },
+            q5: { answer: 'b', text: 'Embedded in way of life' },
+            q6: { answer: 'b', text: 'SALT Lamp' },
+            q7: { answer: 'b', text: 'Agricultural, export-oriented' },
+            q8: { answer: 'c', text: 'Nicolaus Copernicus' },
+            q9: { answer: 'a', text: 'Natural selection' },
+            q10: { answer: 'c', text: 'Stone Age' }
+        };
+
+        // SELECTION EFFECT
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const name = this.querySelector('input').name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(radio => {
+                    radio.closest('.option').classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+        });
+
+        // SUBMIT HANDLER
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const studentName = document.getElementById('studentName').value.trim();
+            if (!studentName) {
+                alert('Please enter your name!');
+                return;
+            }
+
+            // Calculate score
+            let score = 0;
+            let reviewHTML = '<h3>Review</h3>';
+            
+            for (let i = 1; i <= 10; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = selected && selected.value === answerKey['q'+i].answer;
+                if (isCorrect) score++;
+                
+                const questionText = document.querySelector(`input[name="q${i}"]`).closest('.quiz-card').querySelector('.question-text').textContent;
+                const userAnswer = selected ? selected.closest('.option').querySelector('.option-label').textContent.trim() : 'No answer';
+                
+                reviewHTML += `
+                    <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <strong>Q${i}:</strong> ${isCorrect ? '✓' : '✗'} ${questionText.substring(0, 50)}...
+                        ${!isCorrect ? `<br><span style="color: var(--success)">Correct: ${answerKey['q'+i].text}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            const percentage = (score / 10) * 100;
+            
+            // Show results
+            document.getElementById('scoreNum').textContent = score;
+            document.getElementById('submittedName').textContent = studentName;
+            document.getElementById('submittedScore').textContent = score;
+            document.getElementById('submittedPercent').textContent = percentage;
+            
+            // Feedback message
+            let feedback = score === 10 ? '🏆 Perfect!' : score >= 8 ? '⭐ Excellent!' : score >= 6 ? '👏 Good job!' : score >= 5 ? '💪 Keep trying!' : '📚 Study more!';
+            document.getElementById('feedback').innerHTML = `${feedback}<br><small>${percentage}%</small>`;
+            document.getElementById('reviewSection').innerHTML = reviewHTML;
+
+            // Submit to FormSubmit
+            document.getElementById('formName').value = studentName;
+            document.getElementById('formScore').value = score + '/10';
+            document.getElementById('formPercent').value = percentage + '%';
+            document.getElementById('formDate').value = new Date().toLocaleString();
+            document.getElementById('scoreForm').submit();
+
+            // Show results page
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+        });
+
+        function retakeQuiz() {
+            document.getElementById('quizForm').reset();
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('quizForm').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
